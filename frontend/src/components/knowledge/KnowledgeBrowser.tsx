@@ -28,6 +28,7 @@ export function KnowledgeBrowser({ mode }: { mode: BrowserMode }) {
   const filters = useEntryFilters(pageSize);
   const { params } = filters;
   const [reloadKey, setReloadKey] = useState(0);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Search mode shows nothing until the user types a query, so no list request is made without one.
   const skipList = mode === 'search' && !params.q;
@@ -120,8 +121,20 @@ export function KnowledgeBrowser({ mode }: { mode: BrowserMode }) {
   };
 
   return (
-    <div className="flex min-h-0 w-full flex-1">
-      <aside className="w-64 shrink-0 overflow-y-auto border-r bg-card/40 p-4">
+    <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col md:flex-row">
+      <button
+        type="button"
+        aria-expanded={showMobileFilters}
+        aria-controls="knowledge-filters"
+        onClick={() => setShowMobileFilters(!showMobileFilters)}
+        className="border-b px-4 py-3 text-left text-sm font-medium md:hidden"
+      >
+        {showMobileFilters ? '收起筛选' : '展开筛选'}
+      </button>
+      <aside
+        id="knowledge-filters"
+        className={`${showMobileFilters ? 'block' : 'hidden'} shrink-0 overflow-y-auto border-b bg-card/40 p-4 md:block md:w-64 md:border-r md:border-b-0`}
+      >
         <FilterPanel
           params={params}
           facets={facetData}
@@ -135,7 +148,7 @@ export function KnowledgeBrowser({ mode }: { mode: BrowserMode }) {
         />
       </aside>
 
-      <section className="min-w-0 flex-1 p-6">
+      <section className="min-w-0 flex-1 p-4 md:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-semibold text-foreground">{TITLES[mode]}</h1>
@@ -153,7 +166,7 @@ export function KnowledgeBrowser({ mode }: { mode: BrowserMode }) {
             value={params.q}
             onCommit={filters.setQuery}
             placeholder={mode === 'search' ? '输入关键词，例如：语义分割、Milvus、量化' : '搜索标题、摘要或正文…'}
-            className="min-w-64 flex-1"
+            className="min-w-0 flex-1 basis-56 md:min-w-64"
           />
           <SortSelect
             mode={mode}

@@ -14,6 +14,32 @@ git clone --recurse-submodules https://github.com/ShakeWeLy/weakKnowledgeBase.gi
 git submodule update --init --recursive
 ```
 
+## 启动知识库与问答
+
+在仓库根目录安装后端依赖和仓库内的 WeakAgent wheel，再启动 API。
+
+```bash
+uv venv
+uv pip install -r backend/requirements.txt ./weakagent-0.3.2-py3-none-any.whl
+uv run --no-sync uvicorn main:app --app-dir backend --port 8020
+```
+
+另开终端，从 `frontend/` 安装并启动前端。
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+从右下角的「问 AI」气泡或顶部的[知识问答](http://localhost:5173/knowledge/ask)提问。问答使用启动时同步的 SQLite 文章索引做关键词检索，将问题和最多四段文章片段发送给 WeakAgent 配置的模型。结果下方会列出可打开的参考文章。模型暂时不可用时，页面仍会显示检索到的文章片段。
+
+两个入口共享当前对话。第一条问题会自动创建会话，后续问题沿用同一个 WeakAgent 会话并结合近期话题做检索。点击「新对话」可以清空当前记录并开始一个独立会话。刷新浏览器或重启后端后需要开始新对话。
+
+问答默认使用仓库根目录 `config.toml` 中的 `[llm.deepseek_default]`。可用 `RAG_LLM_CONFIG` 切换到其他配置，使用 `RAG_LLM_API_KEY` 从环境变量提供密钥。
+
+使用 MiMo 时，在仓库根目录的 `.env` 中设置 `RAG_LLM_CONFIG=mimo_default` 和 `MIMO_API_KEY`，然后在启动命令末尾加上 `--env-file .env`。
+
 ## 新建博客草稿
 
 用 CLI 生成带 YAML frontmatter 的空白 Markdown（写入 `blogs/`）：

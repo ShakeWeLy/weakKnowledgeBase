@@ -55,6 +55,13 @@ use_max_completion_tokens = false
 # max_tokens = 4096
 # temperature = 0.0
 
+[llm.mimo_default]
+model = "mimo-v2.6-flash"
+base_url = "https://api.xiaomimimo.com/v1"
+api_key = ""
+temperature = 0.2
+supports_images = false
+
 # Optional configuration for specific LLM models
 [llm.vision]
 model = "mimo-v2.5"       # The vision model to use

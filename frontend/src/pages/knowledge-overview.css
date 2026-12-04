@@ -1,0 +1,117 @@
+.overview-paper,
+.overview-metric {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+}
+
+.overview-paper,
+.overview-distribution {
+  padding: clamp(1rem, 1.8vw, 1.375rem);
+}
+
+.overview-metric {
+  padding: clamp(0.75rem, 1.5vw, 1.125rem);
+}
+
+.overview-metric-icon {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: none;
+  border-radius: 0.5rem;
+  background: #fae6ee;
+  color: #9e2d5d;
+}
+
+.overview-metric-icon[data-tone='violet'] {
+  background: #eee9fe;
+  color: #6345a3;
+}
+
+.overview-metric-icon[data-tone='amber'] {
+  background: #fff1e2;
+  color: #9a5427;
+}
+
+.overview-metric-icon[data-tone='teal'] {
+  background: #def4ee;
+  color: #216a5b;
+}
+
+.overview-distribution {
+  background: radial-gradient(ellipse at 100% 0%, #533449, transparent 74%), #292231;
+  border: 1px solid #514151;
+  border-radius: 1rem;
+  color: #fff6fb;
+}
+
+.overview-distribution-row {
+  margin-inline: -0.625rem;
+}
+
+.overview-distribution-track {
+  height: 0.28rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffffff19;
+}
+
+.overview-distribution-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.overview-calendar {
+  --day-size: 0.625rem;
+  display: grid;
+  grid-template-rows: 1rem repeat(7, var(--day-size));
+  width: max-content;
+  gap: 0.2rem;
+  padding: 0.125rem;
+}
+
+.overview-calendar-month,
+.overview-calendar-weekday {
+  color: var(--color-muted-foreground);
+  font-size: 0.65rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.overview-calendar-day,
+.overview-calendar-swatch {
+  width: var(--day-size, 0.625rem);
+  height: var(--day-size, 0.625rem);
+  border-radius: 0.16rem;
+  background: #f3ebef;
+}
+
+.overview-calendar-day[data-level='1'],
+.overview-calendar-swatch[data-level='1'] { background: #efb8ce; }
+
+.overview-calendar-day[data-level='2'],
+.overview-calendar-swatch[data-level='2'] { background: #e586ad; }
+
+.overview-calendar-day[data-level='3'],
+.overview-calendar-swatch[data-level='3'] { background: #c84d83; }
+
+.overview-calendar-day[data-level='4'],
+.overview-calendar-swatch[data-level='4'] { background: #882951; }
+
+.overview-calendar-day:hover,
+.overview-calendar-day[aria-pressed='true'],
+.overview-calendar-day:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 1px solid #8e365e;
+  outline-offset: 1px;
+}
+
+@media (min-width: 80rem) {
+  .overview-chart-layout {
+    grid-template-columns: minmax(18rem, 0.9fr) minmax(0, 1.75fr);
+  }
+}

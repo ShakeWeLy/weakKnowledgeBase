@@ -101,3 +101,53 @@ export interface EntryListParams {
   page: number;
   pageSize: number;
 }
+export interface KnowledgeAnswer {
+  status: 'answered' | 'no_matches' | 'model_unavailable';
+  answer: string;
+  sources: { entry_id: string; title: string; excerpt: string }[];
+}
+
+export type GraphNodeKind = 'article' | 'category' | 'subcategory' | 'tag';
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  kind: GraphNodeKind;
+  group: string | null;
+  entry_id: string | null;
+}
+
+export interface GraphLink {
+  source: string;
+  target: string;
+  kind: 'contains' | 'tagged' | 'related';
+}
+
+export interface KnowledgeGraph {
+  nodes: GraphNode[];
+  links: GraphLink[];
+}
+
+export interface OverviewEntry {
+  id: string;
+  title: string;
+  category: string | null;
+  date: string;
+}
+
+export interface KnowledgeActivity {
+  start: string;
+  end: string;
+  days: { date: string; count: number }[];
+}
+
+export interface KnowledgeOverview {
+  total_knowledge: number;
+  blog_posts: number;
+  projects: number;
+  learning_days: number;
+  activity: KnowledgeActivity;
+  distribution: FacetValue[];
+  recent_created: OverviewEntry[];
+  recent_updated: OverviewEntry[];
+}

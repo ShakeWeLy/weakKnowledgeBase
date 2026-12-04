@@ -6,7 +6,7 @@ import json
 from collections.abc import Iterable
 
 from sqlalchemy import Float, String, and_, func, or_, select, text
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, load_only, selectinload
 from sqlalchemy.sql import ColumnElement, Select
 
 from core.models.knowledge import EntryRelation, KnowledgeEntry, Tag, entry_tags
@@ -167,6 +167,39 @@ def get_entry(db: Session, entry_id: str) -> KnowledgeEntry | None:
         .where(KnowledgeEntry.id == entry_id, KnowledgeEntry.is_deleted.is_(False))
         .options(selectinload(KnowledgeEntry.tags))
     )
+
+
+def graph_entries(db: Session) -> list[KnowledgeEntry]:
+    stmt = (
+        select(KnowledgeEntry)
+        .where(KnowledgeEntry.is_deleted.is_(False))
+        .order_by(KnowledgeEntry.category, KnowledgeEntry.subcategory, KnowledgeEntry.title, KnowledgeEntry.id)
+        .options(
+            load_only(KnowledgeEntry.title, KnowledgeEntry.category, KnowledgeEntry.subcategory),
+            selectinload(KnowledgeEntry.tags).load_only(Tag.name),
+        )
+    )
+    return list(db.scalars(stmt))
+
+
+def overview_entries(db: Session) -> list[KnowledgeEntry]:
+    stmt = (
+        select(KnowledgeEntry)
+        .where(KnowledgeEntry.is_deleted.is_(False))
+        .options(load_only(
+            KnowledgeEntry.title,
+            KnowledgeEntry.category,
+            KnowledgeEntry.entry_type,
+            KnowledgeEntry.source_created_at,
+            KnowledgeEntry.source_updated_at,
+        ))
+    )
+    return list(db.scalars(stmt))
+
+
+def graph_relations(db: Session) -> list[tuple[str, str]]:
+    stmt = select(EntryRelation.source_id, EntryRelation.target_id)
+    return [(source, target) for source, target in db.execute(stmt)]
 
 
 def all_entries_by_source(db: Session) -> dict[str, KnowledgeEntry]:

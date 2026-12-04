@@ -206,6 +206,36 @@ def test_relations_to_archived_entries_are_hidden_but_kept(synced_client: TestCl
     assert client.get(f"/api/knowledge/entries/{a}").json()["relations"] == []
 
 
+def test_graph_exposes_taxonomy_tags_and_live_manual_relations(synced_client: TestClient, blogs_dir: Path) -> None:
+    client = synced_client
+    ids = _ids_by_title(client)
+    a, b = ids["深度学习基础"], ids["Unet 详解"]
+    assert client.post(f"/api/knowledge/entries/{a}/relations", json={"target_id": b}).status_code == 201
+
+    response = client.get("/api/knowledge/graph")
+    assert response.status_code == 200
+    graph = response.json()
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    a_node = next(node for node in nodes.values() if node["entry_id"] == a)
+    b_node = next(node for node in nodes.values() if node["entry_id"] == b)
+    link_keys = {(edge["source"], edge["target"], edge["kind"]) for edge in graph["links"]}
+    assert len(nodes) == len(graph["nodes"]) and len(link_keys) == len(graph["links"])
+    assert all(source in nodes and target in nodes for source, target, _ in link_keys)
+    dl_tag = next(node["id"] for node in nodes.values() if node["kind"] == "tag" and node["label"] == "dl")
+    dl_subcategory = next(node["id"] for node in nodes.values() if node["kind"] == "subcategory" and node["label"] == "DL")
+    assert (a_node["id"], dl_tag, "tagged") in link_keys
+    assert (b_node["id"], dl_tag, "tagged") in link_keys
+    assert (a_node["group"], dl_subcategory, "contains") in link_keys
+    assert (dl_subcategory, a_node["id"], "contains") in link_keys
+    assert (*sorted((a_node["id"], b_node["id"])), "related") in link_keys
+
+    (blogs_dir / "b.md").unlink()
+    client.post("/api/knowledge/sync")
+    synced_graph = client.get("/api/knowledge/graph").json()
+    assert all(node["id"] != b_node["id"] for node in synced_graph["nodes"])
+    assert all(b_node["id"] not in (edge["source"], edge["target"]) for edge in synced_graph["links"])
+
+
 # ---------------------------------------------------------------- recommendations and facets
 
 def test_recommendations_share_tags_and_exclude_related(synced_client: TestClient) -> None:

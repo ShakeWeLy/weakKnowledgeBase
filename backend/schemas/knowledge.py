@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Literal
+from datetime import date, datetime
+from typing import Annotated, Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 EntryTypeName = Literal[
     "concept",
@@ -62,6 +63,46 @@ class EntryPageOut(BaseModel):
     page_size: int
 
 
+class QuestionIn(BaseModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    session_id: UUID | None = None
+
+
+class QuestionSessionOut(BaseModel):
+    session_id: UUID
+
+
+class AnswerSourceOut(BaseModel):
+    entry_id: str
+    title: str
+    excerpt: str
+
+
+class AnswerOut(BaseModel):
+    status: Literal["answered", "no_matches", "model_unavailable"]
+    answer: str
+    sources: list[AnswerSourceOut]
+
+
+class GraphNodeOut(BaseModel):
+    id: str
+    label: str
+    kind: Literal["article", "category", "subcategory", "tag"]
+    group: str | None = None
+    entry_id: str | None = None
+
+
+class GraphLinkOut(BaseModel):
+    source: str
+    target: str
+    kind: Literal["contains", "tagged", "related"]
+
+
+class KnowledgeGraphOut(BaseModel):
+    nodes: list[GraphNodeOut]
+    links: list[GraphLinkOut]
+
+
 class RelatedEntryOut(BaseModel):
     relation_id: str
     entry: EntryBriefOut
@@ -97,6 +138,35 @@ class RelationOut(BaseModel):
 class FacetValue(BaseModel):
     value: str | None
     count: int
+
+
+class OverviewEntryOut(BaseModel):
+    id: str
+    title: str
+    category: str | None
+    date: date
+
+
+class KnowledgeActivityDayOut(BaseModel):
+    date: date
+    count: int
+
+
+class KnowledgeActivityOut(BaseModel):
+    start: date
+    end: date
+    days: list[KnowledgeActivityDayOut]
+
+
+class KnowledgeOverviewOut(BaseModel):
+    total_knowledge: int
+    blog_posts: int
+    projects: int
+    learning_days: int
+    activity: KnowledgeActivityOut
+    distribution: list[FacetValue]
+    recent_created: list[OverviewEntryOut]
+    recent_updated: list[OverviewEntryOut]
 
 
 class SubcategoryFacet(BaseModel):

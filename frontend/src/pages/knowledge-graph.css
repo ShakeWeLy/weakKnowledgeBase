@@ -1,0 +1,14 @@
+.knowledge-graph-stage {
+  height: clamp(25rem, 65dvh, 52rem);
+  background-color: #0b111e;
+  background-image:
+    radial-gradient(ellipse at 46% 42%, #1d284b85, transparent 74%),
+    radial-gradient(#9fafda25 1px, transparent 1px);
+  background-size: auto, 21px 21px;
+}
+
+@media (max-width: 639px) {
+  .knowledge-graph-stage {
+    height: clamp(20rem, 52dvh, 29rem);
+  }
+}

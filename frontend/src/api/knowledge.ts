@@ -1,5 +1,5 @@
 import { apiRequest } from './client';
-import type { EntryDetail, EntryListParams, EntryPage, Facets, RelationOut, SyncResult } from '../types/knowledge';
+import type { EntryDetail, EntryListParams, EntryPage, Facets, KnowledgeAnswer, KnowledgeGraph, KnowledgeOverview, RelationOut, SyncResult } from '../types/knowledge';
 
 const BASE = '/api/knowledge';
 
@@ -46,6 +46,25 @@ export function removeRelation(relationId: string): Promise<void> {
 
 export function syncKnowledge(): Promise<SyncResult> {
   return apiRequest<SyncResult>(`${BASE}/sync`, { method: 'POST' });
+}
+
+export function createKnowledgeSession(): Promise<{ session_id: string }> {
+  return apiRequest(`${BASE}/ask/sessions`, { method: 'POST' });
+}
+
+export function fetchKnowledgeGraph(signal?: AbortSignal): Promise<KnowledgeGraph> {
+  return apiRequest<KnowledgeGraph>(`${BASE}/graph`, { signal });
+}
+
+export function fetchKnowledgeOverview(signal?: AbortSignal): Promise<KnowledgeOverview> {
+  return apiRequest<KnowledgeOverview>(`${BASE}/overview`, { signal });
+}
+
+export function askKnowledge(question: string, sessionId: string): Promise<KnowledgeAnswer> {
+  return apiRequest<KnowledgeAnswer>(`${BASE}/ask`, {
+    method: 'POST',
+    json: { question, session_id: sessionId },
+  });
 }
 
 /** URL for an image referenced by a blog (path relative to blogs/). Backend only serves image files. */
